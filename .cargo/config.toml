@@ -1,0 +1,36 @@
+[target.thumbv7m-none-eabi]
+runner = "cargo run --target x86_64-unknown-linux-gnu -p embedded-assignment-runner --"
+
+[target.'cfg(all(target_arch = "arm", target_os = "none"))']
+rustflags = [
+    # Previously, the linker arguments --nmagic and -Tlink.x were set here.
+    # They are now set by build.rs instead. The linker argument can still
+    # only be set here, if a custom linker is needed.
+
+    # By default, the LLD linker is used, which is shipped with the Rust
+    # toolchain. If you run into problems with LLD, you can switch to the
+    # GNU linker by uncommenting this line:
+    # "-C", "linker=arm-none-eabi-ld",
+
+    # If you need to link to pre-compiled C libraries provided by a C toolchain
+    # use GCC as the linker by uncommenting the three lines below:
+    # "-C", "linker=arm-none-eabi-gcc",
+    # "-C", "link-arg=-Wl,-Tlink.x",
+    # "-C", "link-arg=-nostartfiles",
+
+    # Embedded targets can't unwind panics; ensure abort.
+    "-C", "panic=abort",
+]
+
+#[build]
+# NOTE: We intentionally don't set a global default target here.
+# Setting `target = "thumbv7m-none-eabi"` makes normal host commands like
+# `cargo build` in the workspace try to compile *all* dependencies for the
+# embedded target (often without `std`), which breaks the host-side runner.
+#
+# Build the firmware explicitly instead:
+#   cargo build -p embedded-assignment --target thumbv7m-none-eabi
+
+[unstable]
+# Only affects embedded target builds (when you pass --target thumbv7m-none-eabi).
+build-std = ["core", "alloc"]
